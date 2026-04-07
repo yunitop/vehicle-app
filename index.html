@@ -106,9 +106,9 @@ const INT_ITEMS=["시동/Khởi động","경고등/Đèn cảnh báo","에어�
 
 const ST=(r)=>{
   if(r===''||r===null||r===undefined||isNaN(r))return{l:"-",c:"#94a3b8",bg:"#f1f5f9"};
-  if(r<=0)return{l:"⛔ 교체필요",c:"#dc2626",bg:"#fef2f2"};
-  if(r<=1000)return{l:"⚠️ 임박",c:"#d97706",bg:"#fffbeb"};
-  return{l:"✅ 양호",c:"#16a34a",bg:"#f0fdf4"};
+  if(r<=0)return{l:"⛔ 교체필요/Cần thay",c:"#dc2626",bg:"#fef2f2"};
+  if(r<=1000)return{l:"⚠️ 임박/Sắp thay",c:"#d97706",bg:"#fffbeb"};
+  return{l:"✅ 양호/Tốt",c:"#16a34a",bg:"#f0fdf4"};
 };
 
 async function api(action,data=null){
@@ -184,21 +184,21 @@ function Dashboard({v,setV,logs,expenses,consumables,sync,syncing,showToast}){
 
   return<>
     <div className="stat-grid">
-      <div className="stat-card"><div className="stat-label">총 운행</div><div className="stat-value" style={{color:"#3b82f6"}}>{logs.length}회</div></div>
-      <div className="stat-card"><div className="stat-label">총 거리</div><div className="stat-value" style={{color:"#10b981"}}>{totalKm.toLocaleString()}km</div></div>
-      <div className="stat-card"><div className="stat-label">총 비용</div><div className="stat-value" style={{color:"#f59e0b"}}>{totalExp.toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">총 운행/Tổng</div><div className="stat-value" style={{color:"#3b82f6"}}>{logs.length}회</div></div>
+      <div className="stat-card"><div className="stat-label">총 거리/Km</div><div className="stat-value" style={{color:"#10b981"}}>{totalKm.toLocaleString()}km</div></div>
+      <div className="stat-card"><div className="stat-label">총 비용/Chi phí</div><div className="stat-value" style={{color:"#f59e0b"}}>{totalExp.toLocaleString()}</div></div>
     </div>
     <div className="card"><div className="card-title" style={{borderLeftColor:"#3b82f6"}}>🚗 차량 정보 / Thông tin xe</div><div className="card-body">
       <div className="grid2">
         <div className="input-group"><div className="input-label">차량번호 / Biển số</div><input className="input-field" value={v.plate||""} onChange={e=>upd("plate",e.target.value)} placeholder="51A-12345"/></div>
         <div className="input-group"><div className="input-label">차종 / Loại xe</div><input className="input-field" value={v.type||""} onChange={e=>upd("type",e.target.value)} placeholder="Toyota Vios"/></div>
         <div className="input-group"><div className="input-label">연식 / Năm SX</div><input className="input-field" value={v.year||""} onChange={e=>upd("year",e.target.value)} placeholder="2024"/></div>
-        <div className="input-group"><div className="input-label">운전기사 / Tài xế</div><input className="input-field" value={v.driver||""} onChange={e=>upd("driver",e.target.value)} placeholder="이름"/></div>
+        <div className="input-group"><div className="input-label">운전기사 / Tài xế</div><input className="input-field" value={v.driver||""} onChange={e=>upd("driver",e.target.value)} placeholder="이름/Tên"/></div>
       </div>
-      {dirty&&<button className="btn btn-green" onClick={save} disabled={syncing}>{syncing?"저장 중...":"💾 저장 / Lưu"}</button>}
+      {dirty&&<button className="btn btn-green" onClick={save} disabled={syncing}>{syncing?"đang lưu...":"💾 저장 / Lưu"}</button>}
     </div></div>
     <div className="card"><div className="card-title" style={{borderLeftColor:"#10b981"}}>🔧 소모품 현황 / Phụ tùng</div><div className="card-body">
-      {consumables.length===0?<div className="empty">데이터 없음</div>:consumables.map((c,i)=>{
+      {consumables.length===0?<div className="empty">데이터 없음/Chưa có dữ liệu</div>:consumables.map((c,i)=>{
         const rem=(c.lastKm&&c.currentKm)?c.cycle-(Number(c.currentKm)-Number(c.lastKm)):null;
         const st=ST(rem);const pct=rem!==null?Math.max(0,Math.min(100,(rem/c.cycle)*100)):100;
         return<div key={i} style={{marginBottom:10,padding:"10px 12px",background:"#0f172a",borderRadius:8,border:"1px solid #334155"}}>
@@ -209,13 +209,13 @@ function Dashboard({v,setV,logs,expenses,consumables,sync,syncing,showToast}){
           <div className="progress-bar"><div className="progress-fill" style={{width:`${pct}%`,background:st.c}}/></div>
           <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#64748b"}}>
             <span>{Number(c.cycle).toLocaleString()}km</span>
-            <span>{rem!==null?`${rem.toLocaleString()}km`:"미입력"}</span>
+            <span>{rem!==null?`${rem.toLocaleString()}km`:"미입력/Chưa nhập"}</span>
           </div>
         </div>;
       })}
     </div></div>
     <div className="card"><div className="card-title" style={{borderLeftColor:"#8b5cf6"}}>📋 최근 운행 / Gần đây</div><div className="card-body">
-      {logs.length===0?<div className="empty">기록 없음</div>:logs.slice(-5).reverse().map((l,i)=>
+      {logs.length===0?<div className="empty">기록 없음/Chưa có dữ liệu</div>:logs.slice(-5).reverse().map((l,i)=>
         <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:"1px solid #1e293b",fontSize:12}}>
           <span style={{color:"#94a3b8"}}>{l.date}</span><span>{l.from}→{l.to}</span><span style={{color:"#60a5fa",fontWeight:600}}>{Number(l.distance).toLocaleString()}km</span>
         </div>
@@ -229,30 +229,30 @@ function LogTab({logs,vehicle,sync,syncing,showToast}){
   const[form,setForm]=useState(mk());
   const[show,setShow]=useState(false);
   const add=()=>{if(!form.date||!form.from||!form.to)return;sync(()=>api("addLog",form)).then(()=>{showToast("✅ 저장!");setForm(mk());setShow(false);});};
-  const del=(row)=>{if(!confirm("삭제?"))return;sync(()=>fetch(`${API}?action=deleteLog&row=${row}`).then(r=>r.json()));};
+  const del=(row)=>{if(!confirm("삭제?/Xóa?"))return;sync(()=>fetch(`${API}?action=deleteLog&row=${row}`).then(r=>r.json()));};
   const dist=(form.startKm&&form.endKm)?Number(form.endKm)-Number(form.startKm):0;
 
   return<>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
       <div style={{fontSize:16,fontWeight:700}}>📋 운행일지 / Nhật ký</div>
-      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기":"+ 새 기록"}</button>
+      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기/Đóng":"+ 새 기록/Thêm"}</button>
     </div>
     {show&&<div className="card"><div className="card-body">
       <div className="grid2">
-        <div className="input-group"><div className="input-label">날짜</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">운전기사</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">출발시간</div><input type="time" className="input-field" value={form.startTime} onChange={e=>setForm({...form,startTime:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">도착시간</div><input type="time" className="input-field" value={form.endTime} onChange={e=>setForm({...form,endTime:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">날짜/Ngày</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">운전기사/Tài xế</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">출발시간/Giờ đi</div><input type="time" className="input-field" value={form.startTime} onChange={e=>setForm({...form,startTime:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">도착시간/Giờ đến</div><input type="time" className="input-field" value={form.endTime} onChange={e=>setForm({...form,endTime:e.target.value})}/></div>
         <div className="input-group"><div className="input-label">출발지 / Điểm đi</div><input className="input-field" value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></div>
         <div className="input-group"><div className="input-label">도착지 / Điểm đến</div><input className="input-field" value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">출발 km</div><input type="number" className="input-field" value={form.startKm} onChange={e=>setForm({...form,startKm:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">도착 km</div><input type="number" className="input-field" value={form.endKm} onChange={e=>setForm({...form,endKm:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">출발 km/Km đi</div><input type="number" className="input-field" value={form.startKm} onChange={e=>setForm({...form,startKm:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">도착 km/Km đến</div><input type="number" className="input-field" value={form.endKm} onChange={e=>setForm({...form,endKm:e.target.value})}/></div>
       </div>
-      {dist>0&&<div style={{textAlign:"center",padding:8,background:"#0f172a",borderRadius:8,marginBottom:10,fontSize:14,fontWeight:600,color:"#60a5fa"}}>주행거리: {dist.toLocaleString()} km</div>}
-      <div className="input-group"><div className="input-label">비고</div><input className="input-field" value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/></div>
-      <button className="btn btn-green" onClick={add} disabled={syncing}>{syncing?"저장 중...":"저장 / Lưu"}</button>
+      {dist>0&&<div style={{textAlign:"center",padding:8,background:"#0f172a",borderRadius:8,marginBottom:10,fontSize:14,fontWeight:600,color:"#60a5fa"}}>quãng đường: {dist.toLocaleString()} km</div>}
+      <div className="input-group"><div className="input-label">비고/Ghi chú</div><input className="input-field" value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/></div>
+      <button className="btn btn-green" onClick={add} disabled={syncing}>{syncing?"đang lưu...":"저장 / Lưu"}</button>
     </div></div>}
-    {logs.length===0?<div className="card"><div className="card-body"><div className="empty">+ 버튼으로 추가하세요</div></div></div>:
+    {logs.length===0?<div className="card"><div className="card-body"><div className="empty">+ để thêm mới</div></div></div>:
       [...logs].reverse().map((l,i)=><div key={i} className="log-item">
         <div className="log-header"><span className="log-date">{l.date}</span><div style={{display:"flex",alignItems:"center"}}><span className="log-km">{Number(l.distance).toLocaleString()}km</span><button className="del-btn" onClick={()=>del(l.row)}>✕</button></div></div>
         <div className="log-detail">{l.startTime&&`${l.startTime}~${l.endTime} `}{l.from} → {l.to}</div>
@@ -267,30 +267,30 @@ function ExpTab({expenses,sync,syncing,showToast}){
   const[form,setForm]=useState(mk());
   const[show,setShow]=useState(false);
   const add=()=>{if(!form.date||!form.amount)return;sync(()=>api("addExpense",form)).then(()=>{showToast("✅ 저장!");setForm(mk());setShow(false);});};
-  const del=(row)=>{if(!confirm("삭제?"))return;sync(()=>fetch(`${API}?action=deleteExpense&row=${row}`).then(r=>r.json()));};
+  const del=(row)=>{if(!confirm("삭제?/Xóa?"))return;sync(()=>fetch(`${API}?action=deleteExpense&row=${row}`).then(r=>r.json()));};
   const tf=expenses.filter(e=>e.type?.includes("주유")).reduce((s,e)=>s+(Number(e.amount)||0),0);
   const tm=expenses.filter(e=>!e.type?.includes("주유")).reduce((s,e)=>s+(Number(e.amount)||0),0);
 
   return<>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
       <div style={{fontSize:16,fontWeight:700}}>⛽ 비용 / Chi phí</div>
-      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기":"+ 새 기록"}</button>
+      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기/Đóng":"+ 새 기록/Thêm"}</button>
     </div>
     <div className="stat-grid">
-      <div className="stat-card"><div className="stat-label">주유비</div><div className="stat-value" style={{color:"#f59e0b"}}>{tf.toLocaleString()}</div></div>
-      <div className="stat-card"><div className="stat-label">정비비</div><div className="stat-value" style={{color:"#ef4444"}}>{tm.toLocaleString()}</div></div>
-      <div className="stat-card"><div className="stat-label">합계</div><div className="stat-value" style={{color:"#10b981"}}>{(tf+tm).toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">주유비/Xăng</div><div className="stat-value" style={{color:"#f59e0b"}}>{tf.toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">정비비/Bảo trì</div><div className="stat-value" style={{color:"#ef4444"}}>{tm.toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">합계/Tổng</div><div className="stat-value" style={{color:"#10b981"}}>{(tf+tm).toLocaleString()}</div></div>
     </div>
     {show&&<div className="card"><div className="card-body">
       <div className="grid2">
-        <div className="input-group"><div className="input-label">날짜</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">구분</div><select className="input-field" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>{EXP_TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select></div>
-        <div className="input-group"><div className="input-label">내역</div><input className="input-field" value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">금액</div><input type="number" className="input-field" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">주유량 L</div><input type="number" className="input-field" value={form.liters} onChange={e=>setForm({...form,liters:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">계기판 km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">날짜/Ngày</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">구분/Phân loại</div><select className="input-field" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>{EXP_TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select></div>
+        <div className="input-group"><div className="input-label">내역/Chi tiết</div><input className="input-field" value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">금액/Số tiền</div><input type="number" className="input-field" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">주유량/Số lít</div><input type="number" className="input-field" value={form.liters} onChange={e=>setForm({...form,liters:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">계기판/Số km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
       </div>
-      <button className="btn btn-amber" onClick={add} disabled={syncing}>{syncing?"저장 중...":"저장 / Lưu"}</button>
+      <button className="btn btn-amber" onClick={add} disabled={syncing}>{syncing?"đang lưu...":"저장 / Lưu"}</button>
     </div></div>}
     {[...expenses].reverse().map((e,i)=><div key={i} className="log-item">
       <div className="log-header"><div><span className="log-date">{e.date}</span><span className={`type-tag ${e.type?.includes("주유")?"type-fuel":"type-other"}`}>{e.type}</span></div>
@@ -320,12 +320,12 @@ function PartsTab({consumables,sync,syncing,showToast}){
         </div>
         <div className="progress-bar"><div className="progress-fill" style={{width:`${pct}%`,background:st.c}}/></div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:8}}>
-          <div><div style={{fontSize:10,color:"#64748b"}}>교체주기</div><div style={{fontSize:13,fontWeight:600}}>{Number(c.cycle).toLocaleString()}km</div></div>
-          <div className="input-group" style={{marginBottom:0}}><div className="input-label">마지막km</div><input type="number" className="input-field" value={lk||""} onChange={e=>upd(c.row,"lastKm",e.target.value)}/></div>
-          <div className="input-group" style={{marginBottom:0}}><div className="input-label">현재km</div><input type="number" className="input-field" value={ck||""} onChange={e=>upd(c.row,"currentKm",e.target.value)}/></div>
+          <div><div style={{fontSize:10,color:"#64748b"}}>교체주기/Chu kỳ</div><div style={{fontSize:13,fontWeight:600}}>{Number(c.cycle).toLocaleString()}km</div></div>
+          <div className="input-group" style={{marginBottom:0}}><div className="input-label">마지막km/Km thay</div><input type="number" className="input-field" value={lk||""} onChange={e=>upd(c.row,"lastKm",e.target.value)}/></div>
+          <div className="input-group" style={{marginBottom:0}}><div className="input-label">현재km/Km nay</div><input type="number" className="input-field" value={ck||""} onChange={e=>upd(c.row,"currentKm",e.target.value)}/></div>
         </div>
-        {rem!==null&&<div style={{textAlign:"center",fontSize:12,fontWeight:600,color:st.c,marginTop:6}}>잔여: {rem.toLocaleString()}km</div>}
-        {dirty&&<button className="btn btn-green" style={{marginTop:8}} onClick={()=>save(c)} disabled={syncing}>{syncing?"저장 중...":"💾 저장"}</button>}
+        {rem!==null&&<div style={{textAlign:"center",fontSize:12,fontWeight:600,color:st.c,marginTop:6}}>còn lại: {rem.toLocaleString()}km</div>}
+        {dirty&&<button className="btn btn-green" style={{marginTop:8}} onClick={()=>save(c)} disabled={syncing}>{syncing?"đang lưu...":"💾 lưu"}</button>}
       </div></div>;
     })}
   </>;
@@ -336,9 +336,9 @@ function InspTab({inspections,vehicle,sync,syncing,showToast}){
   const toggle=(item,val)=>setForm(p=>({...p,checks:{...p.checks,[item]:p.checks[item]===val?"":val}}));
   const save=()=>{
     if(!form.date)return;
-    const defects=Object.entries(form.checks).filter(([,v])=>v==="불량").map(([k])=>k).join(", ");
-    const total=Object.keys(form.checks).length;const bad=Object.values(form.checks).filter(v=>v==="불량").length;
-    const result=bad===0?`양호 (${total}건)`:`불량 ${bad}건/${total}건`;
+    const defects=Object.entries(form.checks).filter(([,v])=>v==="불량/Hỏng").map(([k])=>k).join(", ");
+    const total=Object.keys(form.checks).length;const bad=Object.values(form.checks).filter(v=>v==="불량/Hỏng").length;
+    const result=bad===0?`양호/Tốt (${total})`:`불량/Hỏng ${bad}/${total}`;
     sync(()=>api("addInspection",{date:form.date,driver:form.driver,km:form.km,result,defects,note:form.note})).then(()=>{
       showToast("✅ 점검 저장!");
       setForm({date:new Date().toISOString().slice(0,10),driver:vehicle.driver||"",km:"",checks:{},note:""});
@@ -347,7 +347,7 @@ function InspTab({inspections,vehicle,sync,syncing,showToast}){
 
   const CheckRow=({item})=>{const val=form.checks[item]||"";
     return<div className="check-row"><div className="check-label">{item}</div><div className="check-btns">
-      {[["양호","good"],["불량","bad"],["N/A","na"]].map(([l,cls])=>
+      {[["양호/Tốt","good"],["불량/Hỏng","bad"],["N/A","na"]].map(([l,cls])=>
         <button key={l} className={`check-btn ${val===l?cls:""}`} onClick={()=>toggle(item,l)}>{l}</button>
       )}
     </div></div>;
@@ -357,16 +357,16 @@ function InspTab({inspections,vehicle,sync,syncing,showToast}){
     <div style={{fontSize:16,fontWeight:700,marginBottom:12}}>✅ 일일 점검 / Kiểm tra</div>
     <div className="card"><div className="card-body">
       <div className="grid2">
-        <div className="input-group"><div className="input-label">점검일</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
-        <div className="input-group"><div className="input-label">운전기사</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">점검일/Ngày KT</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">운전기사/Tài xế</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
       </div>
-      <div className="input-group"><div className="input-label">계기판 km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
+      <div className="input-group"><div className="input-label">계기판/Số km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
     </div></div>
     <div className="card"><div className="card-title" style={{borderLeftColor:"#3b82f6"}}>🔍 외관 / Bên ngoài</div><div className="card-body">{EXT_ITEMS.map(item=><CheckRow key={item} item={item}/>)}</div></div>
     <div className="card"><div className="card-title" style={{borderLeftColor:"#8b5cf6"}}>🔍 실내·기능 / Bên trong</div><div className="card-body">{INT_ITEMS.map(item=><CheckRow key={item} item={item}/>)}</div></div>
     <div className="card"><div className="card-body">
       <div className="input-group"><div className="input-label">특이사항 / Ghi chú</div><textarea className="input-field" rows="3" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} style={{resize:"vertical"}}/></div>
-      <button className="btn btn-amber" onClick={save} disabled={syncing}>{syncing?"저장 중...":"점검 완료 저장 / Lưu"}</button>
+      <button className="btn btn-amber" onClick={save} disabled={syncing}>{syncing?"đang lưu...":"점검 완료 저장 / Lưu"}</button>
     </div></div>
     {inspections.length>0&&<div className="card"><div className="card-title" style={{borderLeftColor:"#64748b"}}>📜 점검 이력 ({inspections.length}건)</div><div className="card-body">
       {[...inspections].reverse().map((ins,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:"1px solid #1e293b",fontSize:12}}>
