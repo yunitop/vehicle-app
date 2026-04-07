@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>차량 관리 / Quản lý xe</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','Be Vietnam Pro',sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;min-height:100vh;-webkit-tap-highlight-color:transparent}
+input,select,textarea,button{font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 2px #3b82f6}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#1e293b}::-webkit-scrollbar-thumb{background:#475569;border-radius:2px}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.header{background:linear-gradient(90deg,#1e3a5f,#0f172a);padding:12px 16px;border-bottom:1px solid #334155;position:sticky;top:0;z-index:50}
+.header-inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:18px;font-weight:700}
+.header .sync{font-size:10px;color:#94a3b8;margin-top:2px}
+.refresh-btn{background:#334155;border:none;border-radius:8px;padding:6px 12px;color:#94a3b8;cursor:pointer;font-size:12px}
+
+.tab-bar{background:#0f172a;border-bottom:1px solid #1e293b;position:sticky;top:54px;z-index:40;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab-bar-inner{max-width:900px;margin:0 auto;display:flex}
+.tab-btn{flex:1;padding:8px 4px;border:none;cursor:pointer;font-size:11px;background:transparent;color:#94a3b8;border-bottom:2px solid transparent;font-family:inherit;min-width:60px;transition:all .2s}
+.tab-btn.active{background:#1e293b;color:#60a5fa;font-weight:700;border-bottom-color:#3b82f6}
+.tab-btn .icon{font-size:16px}
+.tab-btn .sub{font-size:9px;opacity:.7}
+
+.content{max-width:900px;margin:0 auto;padding:12px 12px 100px;animation:fadeIn .3s}
+.card{background:#1e293b;border-radius:12px;border:1px solid #334155;margin-bottom:16px;overflow:hidden}
+.card-title{padding:12px 16px;border-bottom:1px solid #334155;font-weight:600;font-size:14px;border-left:3px solid #3b82f6}
+.card-body{padding:16px}
+
+.input-group{margin-bottom:10px}
+.input-label{font-size:11px;color:#94a3b8;margin-bottom:4px;font-weight:500}
+.input-field{width:100%;padding:8px 10px;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:13px}
+select.input-field{appearance:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+.btn{padding:10px 20px;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit;transition:opacity .2s;width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:6px 12px;font-size:12px;width:auto}
+.btn-blue{background:#3b82f6}.btn-green{background:#10b981}.btn-amber{background:#f59e0b}.btn-red{background:#ef4444}
+
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:#1e293b;border-radius:10px;padding:12px 8px;border:1px solid #334155;text-align:center}
+.stat-label{font-size:10px;color:#94a3b8}.stat-value{font-size:16px;font-weight:700;margin-top:2px}
+
+.progress-bar{height:6px;background:#334155;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s}
+.status-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+
+.log-item{background:#1e293b;border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid #334155;animation:fadeIn .2s}
+.log-header{display:flex;justify-content:space-between;margin-bottom:4px}
+.log-date{font-size:13px;font-weight:600}.log-km{font-size:14px;font-weight:700;color:#60a5fa}
+.log-detail{font-size:12px;color:#94a3b8}.log-note{font-size:11px;color:#64748b;margin-top:3px}
+.del-btn{background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;padding:0 0 0 8px}
+
+.check-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b}
+.check-label{flex:1;font-size:12px}
+.check-btns{display:flex;gap:5px}
+.check-btn{padding:4px 8px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #334155;background:transparent;color:#64748b;font-family:inherit}
+.check-btn.good{background:#052e16;color:#4ade80;border-color:#16a34a}
+.check-btn.bad{background:#450a0a;color:#f87171;border-color:#dc2626}
+.check-btn.na{background:#1e293b;color:#94a3b8;border-color:#475569}
+
+.empty{text-align:center;color:#64748b;padding:30px;font-size:13px}
+.spinner{text-align:center;padding:40px;color:#64748b}
+.spinner .ico{font-size:28px;display:inline-block;animation:spin 1s linear infinite}
+
+.type-tag{font-size:10px;margin-left:8px;padding:1px 6px;border-radius:4px}
+.type-fuel{background:#422006;color:#fbbf24}
+.type-other{background:#1e1b4b;color:#a5b4fc}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#052e16;color:#4ade80;padding:10px 20px;border-radius:8px;font-weight:600;font-size:13px;z-index:100;animation:fadeIn .3s}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const API = "https://script.google.com/macros/s/AKfycbzrJ4jwCvtoMnXF7FoAP2MnaSVjbQwexyNp_a6arwAxh6qXVPvtTbMLUIZeEWDutG-h/exec";
+
+const TABS = [
+  {id:"dashboard",icon:"📊",kr:"대시보드",vn:"Tổng hợp"},
+  {id:"log",icon:"📋",kr:"운행일지",vn:"Nhật ký"},
+  {id:"expense",icon:"⛽",kr:"비용",vn:"Chi phí"},
+  {id:"parts",icon:"🔧",kr:"소모품",vn:"Phụ tùng"},
+  {id:"inspect",icon:"✅",kr:"점검",vn:"Kiểm tra"},
+];
+const EXP_TYPES=["주유/Đổ xăng","정기정비/Bảo trì","긴급정비/Sửa chữa","소모품/Phụ tùng","세차/Rửa xe","보험/Bảo hiểm","기타/Khác"];
+const EXT_ITEMS=["차체 외관/Thân xe","타이어/Lốp xe","유리/Kính","등화장치/Đèn","와이퍼/Gạt nước"];
+const INT_ITEMS=["시동/Khởi động","경고등/Đèn cảnh báo","에어컨/Điều hòa","브레이크/Phanh","핸들/Vô lăng","안전벨트/Dây an toàn","청결/Vệ sinh","비상장비/Thiết bị khẩn cấp"];
+
+const ST=(r)=>{
+  if(r===''||r===null||r===undefined||isNaN(r))return{l:"-",c:"#94a3b8",bg:"#f1f5f9"};
+  if(r<=0)return{l:"⛔ 교체필요",c:"#dc2626",bg:"#fef2f2"};
+  if(r<=1000)return{l:"⚠️ 임박",c:"#d97706",bg:"#fffbeb"};
+  return{l:"✅ 양호",c:"#16a34a",bg:"#f0fdf4"};
+};
+
+async function api(action,data=null){
+  if(data){const r=await fetch(`${API}?action=${action}`,{method:"POST",body:JSON.stringify(data),headers:{"Content-Type":"text/plain"}});return r.json();}
+  const r=await fetch(`${API}?action=${action}`);return r.json();
+}
+
+function App(){
+  const[tab,setTab]=useState("dashboard");
+  const[loading,setLoading]=useState(true);
+  const[vehicle,setVehicle]=useState({plate:"",type:"",year:"",driver:"",registered:""});
+  const[logs,setLogs]=useState([]);
+  const[expenses,setExpenses]=useState([]);
+  const[consumables,setConsumables]=useState([]);
+  const[inspections,setInspections]=useState([]);
+  const[syncing,setSyncing]=useState(false);
+  const[lastSync,setLastSync]=useState(null);
+  const[toast,setToast]=useState("");
+
+  const showToast=(msg)=>{setToast(msg);setTimeout(()=>setToast(""),2000);};
+
+  const loadAll=useCallback(async()=>{
+    setLoading(true);
+    try{
+      const[v,l,e,c,i]=await Promise.all([api("getVehicle"),api("getLogs"),api("getExpenses"),api("getConsumables"),api("getInspections")]);
+      if(!v.error)setVehicle(v);
+      if(Array.isArray(l))setLogs(l);
+      if(Array.isArray(e))setExpenses(e);
+      if(Array.isArray(c))setConsumables(c);
+      if(Array.isArray(i))setInspections(i);
+      setLastSync(new Date());
+    }catch(e){console.error(e);}
+    setLoading(false);
+  },[]);
+
+  useEffect(()=>{loadAll();},[loadAll]);
+
+  const sync=async(fn)=>{setSyncing(true);try{await fn();await loadAll();}catch(e){console.error(e);}setSyncing(false);};
+
+  return(
+    <div>
+      <div className="header"><div className="header-inner">
+        <div><h1>🚗 차량 관리 / Quản lý xe</h1><div className="sync">{lastSync?`Sync: ${lastSync.toLocaleTimeString()}`:"connecting..."}{syncing?" ⟳":""}</div></div>
+        <button className="refresh-btn" onClick={loadAll} disabled={loading}>{loading?"⟳":"🔄"}</button>
+      </div></div>
+
+      <div className="tab-bar"><div className="tab-bar-inner">
+        {TABS.map(t=><button key={t.id} className={`tab-btn ${tab===t.id?"active":""}`} onClick={()=>setTab(t.id)}>
+          <div className="icon">{t.icon}</div><div>{t.kr}</div><div className="sub">{t.vn}</div>
+        </button>)}
+      </div></div>
+
+      <div className="content">
+        {loading?<div className="spinner"><div className="ico">🔄</div><div style={{marginTop:8}}>로딩 중... / Đang tải...</div></div>:<>
+          {tab==="dashboard"&&<Dashboard v={vehicle} setV={setVehicle} logs={logs} expenses={expenses} consumables={consumables} sync={sync} syncing={syncing} showToast={showToast}/>}
+          {tab==="log"&&<LogTab logs={logs} vehicle={vehicle} sync={sync} syncing={syncing} showToast={showToast}/>}
+          {tab==="expense"&&<ExpTab expenses={expenses} sync={sync} syncing={syncing} showToast={showToast}/>}
+          {tab==="parts"&&<PartsTab consumables={consumables} sync={sync} syncing={syncing} showToast={showToast}/>}
+          {tab==="inspect"&&<InspTab inspections={inspections} vehicle={vehicle} sync={sync} syncing={syncing} showToast={showToast}/>}
+        </>}
+      </div>
+      {toast&&<div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+function Dashboard({v,setV,logs,expenses,consumables,sync,syncing,showToast}){
+  const[dirty,setDirty]=useState(false);
+  const upd=(k,val)=>{setV({...v,[k]:val});setDirty(true);};
+  const save=()=>sync(()=>api("setVehicle",v)).then(()=>{setDirty(false);showToast("✅ 저장 완료!");});
+  const totalKm=logs.reduce((s,l)=>s+(Number(l.distance)||0),0);
+  const totalExp=expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+
+  return<>
+    <div className="stat-grid">
+      <div className="stat-card"><div className="stat-label">총 운행</div><div className="stat-value" style={{color:"#3b82f6"}}>{logs.length}회</div></div>
+      <div className="stat-card"><div className="stat-label">총 거리</div><div className="stat-value" style={{color:"#10b981"}}>{totalKm.toLocaleString()}km</div></div>
+      <div className="stat-card"><div className="stat-label">총 비용</div><div className="stat-value" style={{color:"#f59e0b"}}>{totalExp.toLocaleString()}</div></div>
+    </div>
+    <div className="card"><div className="card-title" style={{borderLeftColor:"#3b82f6"}}>🚗 차량 정보 / Thông tin xe</div><div className="card-body">
+      <div className="grid2">
+        <div className="input-group"><div className="input-label">차량번호 / Biển số</div><input className="input-field" value={v.plate||""} onChange={e=>upd("plate",e.target.value)} placeholder="51A-12345"/></div>
+        <div className="input-group"><div className="input-label">차종 / Loại xe</div><input className="input-field" value={v.type||""} onChange={e=>upd("type",e.target.value)} placeholder="Toyota Vios"/></div>
+        <div className="input-group"><div className="input-label">연식 / Năm SX</div><input className="input-field" value={v.year||""} onChange={e=>upd("year",e.target.value)} placeholder="2024"/></div>
+        <div className="input-group"><div className="input-label">운전기사 / Tài xế</div><input className="input-field" value={v.driver||""} onChange={e=>upd("driver",e.target.value)} placeholder="이름"/></div>
+      </div>
+      {dirty&&<button className="btn btn-green" onClick={save} disabled={syncing}>{syncing?"저장 중...":"💾 저장 / Lưu"}</button>}
+    </div></div>
+    <div className="card"><div className="card-title" style={{borderLeftColor:"#10b981"}}>🔧 소모품 현황 / Phụ tùng</div><div className="card-body">
+      {consumables.length===0?<div className="empty">데이터 없음</div>:consumables.map((c,i)=>{
+        const rem=(c.lastKm&&c.currentKm)?c.cycle-(Number(c.currentKm)-Number(c.lastKm)):null;
+        const st=ST(rem);const pct=rem!==null?Math.max(0,Math.min(100,(rem/c.cycle)*100)):100;
+        return<div key={i} style={{marginBottom:10,padding:"10px 12px",background:"#0f172a",borderRadius:8,border:"1px solid #334155"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+            <span style={{fontSize:12,fontWeight:500}}>{c.name}</span>
+            <span className="status-badge" style={{background:st.bg,color:st.c}}>{st.l}</span>
+          </div>
+          <div className="progress-bar"><div className="progress-fill" style={{width:`${pct}%`,background:st.c}}/></div>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#64748b"}}>
+            <span>{Number(c.cycle).toLocaleString()}km</span>
+            <span>{rem!==null?`${rem.toLocaleString()}km`:"미입력"}</span>
+          </div>
+        </div>;
+      })}
+    </div></div>
+    <div className="card"><div className="card-title" style={{borderLeftColor:"#8b5cf6"}}>📋 최근 운행 / Gần đây</div><div className="card-body">
+      {logs.length===0?<div className="empty">기록 없음</div>:logs.slice(-5).reverse().map((l,i)=>
+        <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:"1px solid #1e293b",fontSize:12}}>
+          <span style={{color:"#94a3b8"}}>{l.date}</span><span>{l.from}→{l.to}</span><span style={{color:"#60a5fa",fontWeight:600}}>{Number(l.distance).toLocaleString()}km</span>
+        </div>
+      )}
+    </div></div>
+  </>;
+}
+
+function LogTab({logs,vehicle,sync,syncing,showToast}){
+  const mk=()=>({date:new Date().toISOString().slice(0,10),driver:vehicle.driver||"",startTime:"",endTime:"",from:"",to:"",startKm:"",endKm:"",note:""});
+  const[form,setForm]=useState(mk());
+  const[show,setShow]=useState(false);
+  const add=()=>{if(!form.date||!form.from||!form.to)return;sync(()=>api("addLog",form)).then(()=>{showToast("✅ 저장!");setForm(mk());setShow(false);});};
+  const del=(row)=>{if(!confirm("삭제?"))return;sync(()=>fetch(`${API}?action=deleteLog&row=${row}`).then(r=>r.json()));};
+  const dist=(form.startKm&&form.endKm)?Number(form.endKm)-Number(form.startKm):0;
+
+  return<>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+      <div style={{fontSize:16,fontWeight:700}}>📋 운행일지 / Nhật ký</div>
+      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기":"+ 새 기록"}</button>
+    </div>
+    {show&&<div className="card"><div className="card-body">
+      <div className="grid2">
+        <div className="input-group"><div className="input-label">날짜</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">운전기사</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">출발시간</div><input type="time" className="input-field" value={form.startTime} onChange={e=>setForm({...form,startTime:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">도착시간</div><input type="time" className="input-field" value={form.endTime} onChange={e=>setForm({...form,endTime:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">출발지 / Điểm đi</div><input className="input-field" value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">도착지 / Điểm đến</div><input className="input-field" value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">출발 km</div><input type="number" className="input-field" value={form.startKm} onChange={e=>setForm({...form,startKm:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">도착 km</div><input type="number" className="input-field" value={form.endKm} onChange={e=>setForm({...form,endKm:e.target.value})}/></div>
+      </div>
+      {dist>0&&<div style={{textAlign:"center",padding:8,background:"#0f172a",borderRadius:8,marginBottom:10,fontSize:14,fontWeight:600,color:"#60a5fa"}}>주행거리: {dist.toLocaleString()} km</div>}
+      <div className="input-group"><div className="input-label">비고</div><input className="input-field" value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/></div>
+      <button className="btn btn-green" onClick={add} disabled={syncing}>{syncing?"저장 중...":"저장 / Lưu"}</button>
+    </div></div>}
+    {logs.length===0?<div className="card"><div className="card-body"><div className="empty">+ 버튼으로 추가하세요</div></div></div>:
+      [...logs].reverse().map((l,i)=><div key={i} className="log-item">
+        <div className="log-header"><span className="log-date">{l.date}</span><div style={{display:"flex",alignItems:"center"}}><span className="log-km">{Number(l.distance).toLocaleString()}km</span><button className="del-btn" onClick={()=>del(l.row)}>✕</button></div></div>
+        <div className="log-detail">{l.startTime&&`${l.startTime}~${l.endTime} `}{l.from} → {l.to}</div>
+        {l.note&&<div className="log-note">📝 {l.note}</div>}
+      </div>)
+    }
+  </>;
+}
+
+function ExpTab({expenses,sync,syncing,showToast}){
+  const mk=()=>({date:new Date().toISOString().slice(0,10),type:EXP_TYPES[0],detail:"",amount:"",liters:"",km:"",note:""});
+  const[form,setForm]=useState(mk());
+  const[show,setShow]=useState(false);
+  const add=()=>{if(!form.date||!form.amount)return;sync(()=>api("addExpense",form)).then(()=>{showToast("✅ 저장!");setForm(mk());setShow(false);});};
+  const del=(row)=>{if(!confirm("삭제?"))return;sync(()=>fetch(`${API}?action=deleteExpense&row=${row}`).then(r=>r.json()));};
+  const tf=expenses.filter(e=>e.type?.includes("주유")).reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const tm=expenses.filter(e=>!e.type?.includes("주유")).reduce((s,e)=>s+(Number(e.amount)||0),0);
+
+  return<>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+      <div style={{fontSize:16,fontWeight:700}}>⛽ 비용 / Chi phí</div>
+      <button className="btn btn-blue btn-sm" onClick={()=>setShow(!show)}>{show?"닫기":"+ 새 기록"}</button>
+    </div>
+    <div className="stat-grid">
+      <div className="stat-card"><div className="stat-label">주유비</div><div className="stat-value" style={{color:"#f59e0b"}}>{tf.toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">정비비</div><div className="stat-value" style={{color:"#ef4444"}}>{tm.toLocaleString()}</div></div>
+      <div className="stat-card"><div className="stat-label">합계</div><div className="stat-value" style={{color:"#10b981"}}>{(tf+tm).toLocaleString()}</div></div>
+    </div>
+    {show&&<div className="card"><div className="card-body">
+      <div className="grid2">
+        <div className="input-group"><div className="input-label">날짜</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">구분</div><select className="input-field" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}>{EXP_TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select></div>
+        <div className="input-group"><div className="input-label">내역</div><input className="input-field" value={form.detail} onChange={e=>setForm({...form,detail:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">금액</div><input type="number" className="input-field" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">주유량 L</div><input type="number" className="input-field" value={form.liters} onChange={e=>setForm({...form,liters:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">계기판 km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
+      </div>
+      <button className="btn btn-amber" onClick={add} disabled={syncing}>{syncing?"저장 중...":"저장 / Lưu"}</button>
+    </div></div>}
+    {[...expenses].reverse().map((e,i)=><div key={i} className="log-item">
+      <div className="log-header"><div><span className="log-date">{e.date}</span><span className={`type-tag ${e.type?.includes("주유")?"type-fuel":"type-other"}`}>{e.type}</span></div>
+        <div style={{display:"flex",alignItems:"center"}}><span style={{fontWeight:700,color:"#f59e0b"}}>{Number(e.amount).toLocaleString()}</span><button className="del-btn" onClick={()=>del(e.row)}>✕</button></div>
+      </div>
+      {e.detail&&<div className="log-detail">{e.detail}</div>}
+    </div>)}
+  </>;
+}
+
+function PartsTab({consumables,sync,syncing,showToast}){
+  const[edits,setEdits]=useState({});
+  const upd=(row,k,v)=>setEdits({...edits,[row]:{...edits[row],[k]:v}});
+  const save=(c)=>{const e=edits[c.row]||{};sync(()=>api("updateConsumable",{row:c.row,cycle:c.cycle,lastKm:e.lastKm!==undefined?e.lastKm:c.lastKm,currentKm:e.currentKm!==undefined?e.currentKm:c.currentKm})).then(()=>{showToast("✅ 저장!");setEdits({...edits,[c.row]:undefined});});};
+
+  return<>
+    <div style={{fontSize:16,fontWeight:700,marginBottom:12}}>🔧 소모품 / Phụ tùng</div>
+    <div style={{fontSize:12,color:"#94a3b8",marginBottom:14,padding:"8px 12px",background:"#1e293b",borderRadius:8,border:"1px solid #334155"}}>💡 km 입력 후 저장 → Google Sheets 자동 반영</div>
+    {consumables.map((c,i)=>{
+      const e=edits[c.row]||{};const lk=e.lastKm!==undefined?e.lastKm:c.lastKm;const ck=e.currentKm!==undefined?e.currentKm:c.currentKm;
+      const rem=(lk&&ck)?c.cycle-(Number(ck)-Number(lk)):null;const st=ST(rem);const pct=rem!==null?Math.max(0,Math.min(100,(rem/c.cycle)*100)):100;
+      const dirty=e.lastKm!==undefined||e.currentKm!==undefined;
+      return<div key={i} className="card"><div className="card-body" style={{borderLeft:`3px solid ${st.c}`}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+          <span style={{fontWeight:600,fontSize:13}}>{c.name}</span>
+          <span className="status-badge" style={{background:st.bg,color:st.c}}>{st.l}</span>
+        </div>
+        <div className="progress-bar"><div className="progress-fill" style={{width:`${pct}%`,background:st.c}}/></div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:8}}>
+          <div><div style={{fontSize:10,color:"#64748b"}}>교체주기</div><div style={{fontSize:13,fontWeight:600}}>{Number(c.cycle).toLocaleString()}km</div></div>
+          <div className="input-group" style={{marginBottom:0}}><div className="input-label">마지막km</div><input type="number" className="input-field" value={lk||""} onChange={e=>upd(c.row,"lastKm",e.target.value)}/></div>
+          <div className="input-group" style={{marginBottom:0}}><div className="input-label">현재km</div><input type="number" className="input-field" value={ck||""} onChange={e=>upd(c.row,"currentKm",e.target.value)}/></div>
+        </div>
+        {rem!==null&&<div style={{textAlign:"center",fontSize:12,fontWeight:600,color:st.c,marginTop:6}}>잔여: {rem.toLocaleString()}km</div>}
+        {dirty&&<button className="btn btn-green" style={{marginTop:8}} onClick={()=>save(c)} disabled={syncing}>{syncing?"저장 중...":"💾 저장"}</button>}
+      </div></div>;
+    })}
+  </>;
+}
+
+function InspTab({inspections,vehicle,sync,syncing,showToast}){
+  const[form,setForm]=useState({date:new Date().toISOString().slice(0,10),driver:vehicle.driver||"",km:"",checks:{},note:""});
+  const toggle=(item,val)=>setForm(p=>({...p,checks:{...p.checks,[item]:p.checks[item]===val?"":val}}));
+  const save=()=>{
+    if(!form.date)return;
+    const defects=Object.entries(form.checks).filter(([,v])=>v==="불량").map(([k])=>k).join(", ");
+    const total=Object.keys(form.checks).length;const bad=Object.values(form.checks).filter(v=>v==="불량").length;
+    const result=bad===0?`양호 (${total}건)`:`불량 ${bad}건/${total}건`;
+    sync(()=>api("addInspection",{date:form.date,driver:form.driver,km:form.km,result,defects,note:form.note})).then(()=>{
+      showToast("✅ 점검 저장!");
+      setForm({date:new Date().toISOString().slice(0,10),driver:vehicle.driver||"",km:"",checks:{},note:""});
+    });
+  };
+
+  const CheckRow=({item})=>{const val=form.checks[item]||"";
+    return<div className="check-row"><div className="check-label">{item}</div><div className="check-btns">
+      {[["양호","good"],["불량","bad"],["N/A","na"]].map(([l,cls])=>
+        <button key={l} className={`check-btn ${val===l?cls:""}`} onClick={()=>toggle(item,l)}>{l}</button>
+      )}
+    </div></div>;
+  };
+
+  return<>
+    <div style={{fontSize:16,fontWeight:700,marginBottom:12}}>✅ 일일 점검 / Kiểm tra</div>
+    <div className="card"><div className="card-body">
+      <div className="grid2">
+        <div className="input-group"><div className="input-label">점검일</div><input type="date" className="input-field" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>
+        <div className="input-group"><div className="input-label">운전기사</div><input className="input-field" value={form.driver} onChange={e=>setForm({...form,driver:e.target.value})}/></div>
+      </div>
+      <div className="input-group"><div className="input-label">계기판 km</div><input type="number" className="input-field" value={form.km} onChange={e=>setForm({...form,km:e.target.value})}/></div>
+    </div></div>
+    <div className="card"><div className="card-title" style={{borderLeftColor:"#3b82f6"}}>🔍 외관 / Bên ngoài</div><div className="card-body">{EXT_ITEMS.map(item=><CheckRow key={item} item={item}/>)}</div></div>
+    <div className="card"><div className="card-title" style={{borderLeftColor:"#8b5cf6"}}>🔍 실내·기능 / Bên trong</div><div className="card-body">{INT_ITEMS.map(item=><CheckRow key={item} item={item}/>)}</div></div>
+    <div className="card"><div className="card-body">
+      <div className="input-group"><div className="input-label">특이사항 / Ghi chú</div><textarea className="input-field" rows="3" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} style={{resize:"vertical"}}/></div>
+      <button className="btn btn-amber" onClick={save} disabled={syncing}>{syncing?"저장 중...":"점검 완료 저장 / Lưu"}</button>
+    </div></div>
+    {inspections.length>0&&<div className="card"><div className="card-title" style={{borderLeftColor:"#64748b"}}>📜 점검 이력 ({inspections.length}건)</div><div className="card-body">
+      {[...inspections].reverse().map((ins,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderBottom:"1px solid #1e293b",fontSize:12}}>
+        <div><span style={{fontWeight:500}}>{ins.date}</span><span style={{color:"#64748b",marginLeft:8}}>{ins.driver}</span></div>
+        <span style={{color:ins.defects?"#f87171":"#4ade80"}}>{ins.result}</span>
+      </div>)}
+    </div></div>}
+  </>;
+}
+
+ReactDOM.render(<App/>,document.getElementById("app"));
+</script>
+</body>
+</html>
